@@ -10,7 +10,7 @@ Open `index.html` in a browser. The page includes an embedded data copy for offl
 
 Edit `vals-books-2026.csv` and keep its header row and column order. The page uses these columns: Year, Title, Author, Country, Setting, Setting countries, Genres, Original title, First published, Language, Cover, Month. For multiple setting countries, separate country names or two-letter codes with commas or semicolons. Quote CSV cells that contain commas.
 
-Book covers are optional. Put cover images in `covers/` and set the `Cover` cell to the image filename (for example, `the-book.jpg`). `config.js` can optionally point to a published Google Sheet CSV; leave it empty to use this repository’s CSV.
+Book covers are optional. Put cover images in `covers/` and set the `Cover` cell to its path from the project root (for example, `covers/the-book.jpg`). `config.js` can optionally point to a published Google Sheet CSV; leave it empty to use this repository’s CSV.
 
 ## Publish with GitHub Pages
 
