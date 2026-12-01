@@ -38,6 +38,17 @@ svg text{pointer-events:none;font-family:Lato,sans-serif}
 .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bk .t{font-size:15px;line-height:1.3;margin:10px 0 2px;font-weight:700}
 .bk .a{font-size:13px;color:var(--mut)}
+.az-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 10px}
+@media(min-width:560px){.az-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:22px 12px}}
+.az-card{min-width:0;text-align:center}
+.az-card .cv{aspect-ratio:2/3;border:1px solid var(--ln);border-radius:4px;padding:4px;font-size:9px;line-height:1.2;box-shadow:0 4px 10px rgba(40,30,20,.16)}
+.az-empty{aspect-ratio:2/3;border:1px dashed var(--ln);border-radius:4px;background:var(--card);color:var(--mut);display:grid;place-items:center;font:700 22px Merriweather,Georgia,serif}
+.az-letter{margin-top:5px;padding:3px 0;border-top:3px solid var(--brand);font:900 16px/1.2 Merriweather,Georgia,serif}
+.az-meta{font-size:10px;line-height:1.25;color:var(--mut)}
+.az-meta span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.az-meta .az-author{color:var(--ink);font-weight:700}
+.az-status{margin:0 0 4px;font-size:14px}
+.az-status b{color:var(--brand)}
 #sh{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:9}
 #sh.on{display:flex}
 #sh>div{background:var(--card);width:100%;max-width:760px;margin:0 auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
@@ -74,6 +85,13 @@ svg text{pointer-events:none;font-family:Lato,sans-serif}
 <p class="hint">Where the stories happen. Fictional places are placed at their real-world counterpart.</p>
 <div class="mapbox" id="m2"><svg viewBox="0 0 900 441"><g class="land"></g><g class="mk"></g></svg><div class="zoom"><button data-z="1">+</button><button data-z="-1">−</button><button data-z="0">⟲</button></div></div>
 <div class="cap" id="c2"></div>
+</section>
+
+<section>
+<h2 id="az-heading">A–Z author challenge</h2>
+<p class="hint">One book by an author for every letter. As you add books, their letters fill in automatically.</p>
+<p class="az-status"><b id="az-progress"></b> <span id="az-missing"></span></p>
+<div class="az-grid" id="az-grid"></div>
 </section>
 
 <section>
@@ -124,6 +142,7 @@ if(window.SHEET_BOOKS){
 }
 const Y=Math.max(...D.map(b=>b.y)),BOOKS=D.filter(b=>b.y===Y);
 $('h1').textContent='Val’s books '+Y;
+$('#az-heading').textContent=Y+' A–Z author challenge';
 const nC=new Set(BOOKS.map(b=>b.c).filter(Boolean)).size,nS=new Set(BOOKS.flatMap(b=>b.sc)).size;
 $('.sub').textContent=BOOKS.length+(BOOKS.length===1?' book':' books')+' · '+nC+' author countries · '+nS+' story settings'+(warn.length?' · not recognised: '+[...new Set(warn)].slice(0,4).join(', '):'');
 
@@ -162,6 +181,11 @@ mkMap($('#m1'),'c',$('#c1'));mkMap($('#m2'),'sc',$('#c2'));
 const PAL=['#7D6345','#5F86A0','#3E4A52','#B9853A','#6E8B74','#8C7658','#8A5A44','#4A5D70','#5C5148'];
 const col=s=>PAL[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
 const cover=b=>'<div class="cv" style="background:'+col(b.t)+'">'+esc(b.t)+(b.cv?'<img src="'+esc(b.cv)+'" alt="" onerror="this.remove()">':'')+'</div>';
+const azBooks={};BOOKS.forEach(b=>{const n=(b.a||'').trim().split(/\s+/).pop()||'',l=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').charAt(0).toUpperCase();if(/^[A-Z]$/.test(l)&&!azBooks[l])azBooks[l]=b});
+const azLetters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),azMissing=azLetters.filter(l=>!azBooks[l]);
+$('#az-progress').textContent=(azLetters.length-azMissing.length)+' of 26 letters';
+$('#az-missing').textContent=azMissing.length?' · Still to go: '+azMissing.join(', '):' · Challenge complete!';
+$('#az-grid').innerHTML=azLetters.map(l=>{const b=azBooks[l];return '<div class="az-card">'+(b?cover(b):'<div class="az-empty" aria-hidden="true">·</div>')+'<div class="az-letter">'+l+'</div>'+(b?'<div class="az-meta" title="'+esc(b.a+' — '+b.t)+'"><span class="az-author">'+esc(b.a)+'</span><span>'+esc(b.t)+'</span></div>':'')+'</div>'}).join('');
 $('#grid').innerHTML=BOOKS.map((b,i)=>'<button class="bk" data-i="'+i+'">'+cover(b)+'<p class="t">'+esc(b.t)+'</p><p class="a">'+esc(b.a)+'</p></button>').join('');
 const sh=$('#sh'),f=(l,v)=>v?'<div><small>'+l+'</small>'+esc(v)+'</div>':'';
 $('#grid').onclick=e=>{const k=e.target.closest('.bk');if(!k)return;const b=BOOKS[+k.dataset.i];
