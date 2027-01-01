@@ -1,0 +1,9 @@
+#wrapped{scroll-margin-top:60px}
+#wrapped select,#wrapped button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:8px 14px}
+#wrapped button{cursor:pointer}
+#wrapped button:disabled{opacity:.55;cursor:wait}
+.wrapped-frame{width:100%;max-width:360px;margin:18px auto 10px}
+.wrapped-frame canvas{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:14px;border:1px solid var(--ln)}
+.wrapped-actions{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}
+#wrapped-download{display:block;margin:12px auto;background:var(--ac);color:#fff}
+#wrapped-status{text-align:center}
